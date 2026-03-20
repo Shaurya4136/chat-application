@@ -1,0 +1,159 @@
+version: "3.9"
+
+services:
+
+  # ================= REDIS =================
+  redis:
+    image: redis
+    container_name: chat-redis
+    ports:
+      - "6379:6379"
+    restart: always
+
+
+  # ================= MESSAGE SERVICE =================
+  message-service:
+    build: ./services/message-service
+    ports:
+      - "5008:5008"
+    dns:
+      - 8.8.8.8
+    env_file:
+      - .env
+    environment:
+      - PORT=5008
+      - MONGO_URI=${ATLAS_URI}/messagedb
+      - REDIS_HOST=redis
+    depends_on:
+      - redis
+    restart: always
+
+
+  # ================= AUTH SERVICE =================
+  auth-service:
+    build: ./services/auth-service
+    ports:
+      - "5001:5001"
+    dns:
+      - 8.8.8.8
+    env_file:
+      - .env
+    environment:
+      - PORT=5001
+      - MONGO_URI=${ATLAS_URI}/authdb
+    restart: always
+
+
+  # ================= USER SERVICE =================
+  user-service:
+    build: ./services/user-service
+    ports:
+      - "5006:5006"
+    dns:
+      - 8.8.8.8
+    env_file:
+      - .env
+    environment:
+      - PORT=5006
+      - MONGO_URI=${ATLAS_URI}/userdb
+    restart: always
+
+
+  # ================= CHAT SERVICE =================
+  chat-service:
+    build: ./services/chat-service
+    ports:
+      - "5002:5002"
+    dns:
+      - 8.8.8.8
+    env_file:
+      - .env
+    environment:
+      - PORT=5002
+      - MONGO_URI=${ATLAS_URI}/chatdb
+      - REDIS_HOST=redis
+    depends_on:
+      - redis
+    restart: always
+
+
+  # ================= MEDIA SERVICE =================
+  media-service:
+    build: ./services/media-service
+    ports:
+      - "5003:5003"
+    dns:
+      - 8.8.8.8
+    env_file:
+      - .env
+    environment:
+      - PORT=5003
+      - MONGO_URI=${ATLAS_URI}/mediadb
+    restart: always
+
+
+  # ================= NOTIFICATION SERVICE =================
+  notification-service:
+    build: ./services/notification-service
+    ports:
+      - "5004:5004"
+    dns:
+      - 8.8.8.8
+    env_file:
+      - .env
+    environment:
+      - PORT=5004
+      - MONGO_URI=${ATLAS_URI}/notificationdb
+    restart: always
+
+
+  # ================= PRESENCE SERVICE =================
+  presence-service:
+    build: ./services/presence-service
+    ports:
+      - "5005:5005"
+    dns:
+      - 8.8.8.8
+    env_file:
+      - .env
+    environment:
+      - PORT=5005
+      - MONGO_URI=${ATLAS_URI}/presencedb
+      - REDIS_HOST=redis
+    depends_on:
+      - redis
+    restart: always
+
+
+  # ================= SOCKET GATEWAY =================
+  socket-gateway:
+    build: ./services/socket-gateway
+    container_name: socket-gateway
+    ports:
+      - "7000:7000"
+    restart: always
+
+
+  # ================= API GATEWAY =================
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "5007:5007"
+    restart: always
+    environment:
+      - PORT=5007
+      - AUTH_SERVICE=http://auth-service:5001
+      - USER_SERVICE=http://user-service:5006
+      - CHAT_SERVICE=http://chat-service:5002
+      - MESSAGE_SERVICE=http://message-service:5008
+      - MEDIA_SERVICE=http://media-service:5003
+      - NOTIFICATION_SERVICE=http://notification-service:5004
+      - PRESENCE_SERVICE=http://presence-service:5005
+    depends_on:
+      - auth-service
+      - user-service
+      - chat-service
+      - media-service
+      - notification-service
+      - presence-service
+      - message-service

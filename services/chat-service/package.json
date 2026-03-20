@@ -1,0 +1,37 @@
+{
+  "name": "chat-service",
+  "version": "1.0.0",
+  "description": "Chat microservice for real-time messaging system",
+  "private": true,
+  "type": "commonjs",
+
+  "scripts": {
+    "dev": "nodemon --exec node src/server.js",
+    "start": "node src/server.js"
+  },
+
+  "keywords": [
+    "chat",
+    "microservice",
+    "socketio",
+    "mern",
+    "real-time"
+  ],
+
+  "author": "Shaurya Pandey",
+  "license": "ISC",
+
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "ioredis": "^5.9.3",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.2.1",
+    "socket.io": "^4.8.3"
+  },
+
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
